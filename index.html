@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#313233">
+  <title>LINKS</title>
+
+  <!-- Fontes pixeladas (precisam de internet no site publicado) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --panel: #313233;
+      --panel-dark: #1e1e1f;
+      --panel-light: #48494a;
+      --btn: #6d6d6d;
+      --btn-hover: #8b8b8b;
+      --green: #3c8527;
+      --green-hover: #52a535;
+      --yellow: #ffff55;
+      --text: #fff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: 80px 20px 120px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: var(--text);
+      font-family: "VT323", "Courier New", monospace;
+      background: #7aa6e0;
+      overflow-x: hidden;
+    }
+
+    /* "Panorama" desfocado do menu do Bedrock.
+       Coloque fundo.png na mesma pasta; sem ele, usa um céu pixelado. */
+    .panorama {
+      position: fixed;
+      inset: -24px;
+      z-index: 0;
+      background:
+        url("./fundo.png") 0 center / cover no-repeat,
+        linear-gradient(180deg, #5a8fd6 0%, #8fbcf0 55%, #cfe6fb 100%);
+      filter: blur(3px) brightness(.8);
+      animation: pan 80s ease-in-out infinite alternate;
+    }
+
+    .shade {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,.45) 100%);
+      pointer-events: none;
+    }
+
+    /* Nuvens pixeladas (só aparecem quando não há fundo.png) */
+    .cloud {
+      position: fixed;
+      z-index: 0;
+      width: 16px;
+      height: 16px;
+      background: #fff;
+      opacity: .85;
+      box-shadow:
+        16px 0 0 #fff, 32px 0 0 #fff, 48px 0 0 #fff, 64px 0 0 #fff, -16px 0 0 #fff,
+        16px -16px 0 #fff, 32px -16px 0 #fff, 48px -16px 0 #fff,
+        32px -32px 0 #fff;
+      animation: drift linear infinite;
+    }
+
+    /* Chão de blocos (também só sem fundo.png) */
+    .ground {
+      position: fixed;
+      z-index: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 96px;
+      image-rendering: pixelated;
+      background-color: #6b4a30;
+      background-image: var(--grass, none), var(--dirt, none);
+      background-size: 64px 32px, 64px 64px;
+      background-repeat: repeat-x, repeat;
+      background-position: 0 0, 0 32px;
+    }
+
+    .has-bg .cloud,
+    .has-bg .ground { display: none; }
+
+    .home-button {
+      position: fixed;
+      z-index: 5;
+      top: 18px;
+      left: 18px;
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      text-decoration: none;
+      background: var(--btn);
+      border: 3px solid var(--panel-dark);
+      box-shadow: inset 0 3px 0 rgba(255,255,255,.35), inset 0 -4px 0 rgba(0,0,0,.45);
+    }
+
+    .home-button svg { width: 22px; height: 22px; filter: drop-shadow(2px 2px 0 #3f3f3f); }
+
+    .home-button:hover,
+    .home-button:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 0;
+      background: var(--btn-hover);
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 600px);
+      text-align: center;
+    }
+
+    .logo {
+      position: relative;
+      display: block;
+      width: fit-content;
+      margin: 0 auto 46px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Press Start 2P", "Courier New", monospace;
+      font-size: clamp(22px, 5.2vw, 38px);
+      line-height: 1.6;
+      font-weight: 400;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: #d6d6d6;
+      text-shadow:
+        1px 1px 0 #6e6e6e, 2px 2px 0 #6e6e6e, 3px 3px 0 #555,
+        4px 4px 0 #555, 5px 5px 0 #333, 6px 6px 0 #222, 8px 8px 0 rgba(0,0,0,.4);
+    }
+
+    .edition {
+      display: block;
+      margin-top: 4px;
+      font-size: 26px;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: #fff;
+      text-shadow: 3px 3px 0 #222;
+    }
+
+    .splash {
+      position: absolute;
+      right: -30px;
+      bottom: -26px;
+      color: var(--yellow);
+      font-size: 30px;
+      line-height: 1;
+      white-space: nowrap;
+      text-shadow: 3px 3px 0 #3f3f00;
+      transform: rotate(-16deg);
+      animation: pulse 1s steps(2, jump-none) infinite alternate;
+    }
+
+    /* Janela no estilo dos menus do Bedrock */
+    .panel {
+      background: var(--panel);
+      border: 4px solid var(--panel-dark);
+      box-shadow: 0 10px 0 rgba(0,0,0,.35);
+      text-align: left;
+    }
+
+    .panel-header {
+      padding: 10px 18px 6px;
+      font-size: 30px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      background: var(--panel-light);
+      border-bottom: 4px solid var(--panel-dark);
+      text-shadow: 3px 3px 0 #222;
+    }
+
+    .links {
+      display: grid;
+      gap: 14px;
+      padding: 18px;
+    }
+
+    .link-card {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 16px 0 22px;
+      color: #fff;
+      text-decoration: none;
+      background: var(--btn);
+      border: 3px solid var(--panel-dark);
+      box-shadow: inset 0 3px 0 rgba(255,255,255,.35), inset 0 -5px 0 rgba(0,0,0,.45);
+      animation: rise .4s steps(5, end) both;
+    }
+
+    /* O primeiro botão é o principal (verde, como o "Jogar") */
+    .link-card.primary {
+      background: var(--green);
+      box-shadow: inset 0 3px 0 rgba(255,255,255,.4), inset 0 -5px 0 rgba(0,0,0,.4);
+    }
+
+    .link-card:hover,
+    .link-card:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 0;
+      background: var(--btn-hover);
+    }
+
+    .link-card.primary:hover,
+    .link-card.primary:focus-visible { background: var(--green-hover); }
+
+    .link-card:active { transform: translateY(3px); }
+
+    .link-name {
+      font-size: 32px;
+      line-height: 1.1;
+      letter-spacing: .03em;
+      text-transform: uppercase;
+      text-shadow: 3px 3px 0 rgba(0,0,0,.55);
+    }
+
+    .arrow {
+      flex: 0 0 auto;
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      font-family: system-ui, sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      background: rgba(0,0,0,.3);
+      border: 3px solid rgba(0,0,0,.5);
+    }
+
+    /* Aviso com ícone de alerta */
+    .notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin: 0 18px 18px;
+      padding: 12px 14px;
+      background: var(--panel-dark);
+      border: 3px solid #000;
+    }
+
+    .notice-icon {
+      flex: 0 0 auto;
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      color: #000;
+      background: var(--yellow);
+      font-family: "Press Start 2P", monospace;
+      font-size: 16px;
+      box-shadow: inset -3px -3px 0 rgba(0,0,0,.3);
+    }
+
+    .notice p {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.25;
+      color: #e8e8e8;
+    }
+
+    .notice strong { color: #ffaa00; font-weight: 400; }
+
+    @keyframes pulse {
+      from { transform: rotate(-16deg) scale(1); }
+      to   { transform: rotate(-16deg) scale(1.12); }
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pan {
+      from { background-position: 0 center, 0 0; }
+      to   { background-position: 100% center, 0 0; }
+    }
+
+    @keyframes drift {
+      from { transform: translateX(-160px) scale(var(--s, 1)); }
+      to   { transform: translateX(calc(100vw + 160px)) scale(var(--s, 1)); }
+    }
+
+    @media (max-width: 520px) {
+      body { padding: 80px 14px 110px; }
+      .home-button { top: 14px; left: 14px; width: 46px; height: 46px; }
+      .edition { font-size: 22px; }
+      .splash { right: -6px; bottom: -28px; font-size: 26px; }
+      .panel-header { font-size: 26px; }
+      .link-card { min-height: 62px; padding: 0 12px 0 16px; }
+      .link-name { font-size: 26px; }
+      .notice p { font-size: 21px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="panorama" aria-hidden="true"></div>
+  <div class="shade" aria-hidden="true"></div>
+  <div class="ground" aria-hidden="true"></div>
+
+  <!-- Troque o endereço abaixo pelo endereço do seu outro site. -->
+  <a class="home-button" href="https://beacons.ai/sleepyofc7/principal" aria-label="Ir para meu outro site" title="Voltar">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M3.5 10.6 12 3.8l8.5 6.8v9.1a1.3 1.3 0 0 1-1.3 1.3h-5.1v-6.2h-4.2V21H4.8a1.3 1.3 0 0 1-1.3-1.3v-9.1Z"
+        stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"/>
+    </svg>
+  </a>
+
+  <main>
+    <div class="logo">
+      <h1>Minecraft</h1>
+      <span class="edition">Bedrock Edition</span>
+      <span class="splash">Baixe agora!</span>
+    </div>
+
+    <section class="panel" aria-label="Links">
+      <div class="panel-header">Links</div>
+      <nav class="links" id="links" aria-label="Meus links"></nav>
+      <div class="notice">
+        <span class="notice-icon" aria-hidden="true">!</span>
+        <p><strong>AVISO:</strong> Minecraft Bedrock + Unlocker para Windows 10/11.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Gera as texturas de pixel (terra e grama) direto no navegador.
+    function makeTile(base, variance) {
+      const size = 16;
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      const clamp = (n) => Math.max(0, Math.min(255, Math.round(n)));
+      for (let x = 0; x < size; x++) {
+        for (let y = 0; y < size; y++) {
+          let v = (Math.random() * 2 - 1) * variance;
+          if (Math.random() < 0.08) v -= variance * 1.4;
+          ctx.fillStyle = `rgb(${clamp(base[0] + v)},${clamp(base[1] + v)},${clamp(base[2] + v)})`;
+          ctx.fillRect(x, y, 1, 1);
+        }
+      }
+      return `url(${canvas.toDataURL()})`;
+    }
+
+    const root = document.documentElement.style;
+    root.setProperty("--dirt", makeTile([121, 85, 58], 20));
+    root.setProperty("--grass", makeTile([94, 160, 58], 18));
+
+    // Se existir fundo.png, esconde as nuvens e o chão gerados.
+    const bg = new Image();
+    bg.onload = () => document.body.classList.add("has-bg");
+    bg.src = "./fundo.png";
+
+    // Nuvens pixeladas à deriva
+    [[14, 1.2, 70], [32, 0.9, 95], [52, 1.5, 80], [22, 0.7, 110]].forEach(([top, scale, secs], i) => {
+      const cloud = document.createElement("div");
+      cloud.className = "cloud";
+      cloud.setAttribute("aria-hidden", "true");
+      cloud.style.top = top + "vh";
+      cloud.style.setProperty("--s", scale);
+      cloud.style.animationDuration = secs + "s";
+      cloud.style.animationDelay = -(i * 23) + "s";
+      document.body.appendChild(cloud);
+    });
+
+    // Edite esta lista para adicionar, remover ou alterar seus links.
+    // O primeiro link fica verde (botão principal).
+    const links = [
+      { name: "Minecraft Bedrock Windows 10/11", url: "https://www.xbox.com/pt-br/games/store/minecraft-for-windows/9nblggh2jhxj" },
+      { name: "Mods / Arquivos extras", url: "https://www.mediafire.com/file/qhq34nr3i5evkca/DESBLOQUEAR+MINECRAFT+26++By+Sleepy.rar/file" },
+    ];
+
+    const container = document.getElementById("links");
+
+    links.forEach((item, index) => {
+      const a = document.createElement("a");
+      a.className = "link-card" + (index === 0 ? " primary" : "");
+      a.href = item.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.style.animationDelay = `${index * 120}ms`;
+
+      const name = document.createElement("span");
+      name.className = "link-name";
+      name.textContent = item.name;
+
+      const arrow = document.createElement("span");
+      arrow.className = "arrow";
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.textContent = "↗";
+
+      a.append(name, arrow);
+      container.appendChild(a);
+    });
+  </script>
+</body>
+</html>
